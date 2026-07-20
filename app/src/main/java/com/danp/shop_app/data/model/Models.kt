@@ -36,7 +36,8 @@ data class Product(
     val currentPrice: Double,
     val stock: Int,
     val expirationDate: String? = null, // ISO string
-    val adminId: String
+    val adminId: String,
+    val imageUrl: String? = null
 ) {
     // Helper to calculate discount percentage
     val discountPercentage: Double

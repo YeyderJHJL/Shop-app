@@ -35,7 +35,8 @@ class ProductRepositoryImpl(
                                 originalPrice = 14.99,
                                 currentPrice = 11.99,
                                 stock = 15,
-                                adminId = mockAdminId
+                                adminId = mockAdminId,
+                                imageUrl = "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=500&auto=format&fit=crop"
                             ),
                             Product(
                                 id = "prod-2",
@@ -44,7 +45,8 @@ class ProductRepositoryImpl(
                                 originalPrice = 6.99,
                                 currentPrice = 4.99,
                                 stock = 30,
-                                adminId = mockAdminId
+                                adminId = mockAdminId,
+                                imageUrl = "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=500&auto=format&fit=crop"
                             ),
                             Product(
                                 id = "prod-3",
@@ -53,7 +55,8 @@ class ProductRepositoryImpl(
                                 originalPrice = 3.50,
                                 currentPrice = 3.50,
                                 stock = 12,
-                                adminId = mockAdminId
+                                adminId = mockAdminId,
+                                imageUrl = "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=500&auto=format&fit=crop"
                             ),
                             Product(
                                 id = "prod-4",
@@ -62,7 +65,8 @@ class ProductRepositoryImpl(
                                 originalPrice = 5.99,
                                 currentPrice = 4.49,
                                 stock = 20,
-                                adminId = mockAdminId
+                                adminId = mockAdminId,
+                                imageUrl = "https://images.unsplash.com/photo-1486299267070-83823f5448dd?w=500&auto=format&fit=crop"
                             ),
                             Product(
                                 id = "prod-5",
@@ -71,7 +75,8 @@ class ProductRepositoryImpl(
                                 originalPrice = 4.99,
                                 currentPrice = 4.99,
                                 stock = 18,
-                                adminId = mockAdminId
+                                adminId = mockAdminId,
+                                imageUrl = "https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=500&auto=format&fit=crop"
                             ),
                             Product(
                                 id = "prod-6",
@@ -80,7 +85,8 @@ class ProductRepositoryImpl(
                                 originalPrice = 18.50,
                                 currentPrice = 15.99,
                                 stock = 8,
-                                adminId = mockAdminId
+                                adminId = mockAdminId,
+                                imageUrl = "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=500&auto=format&fit=crop"
                             ),
                             Product(
                                 id = "prod-7",
@@ -89,7 +95,8 @@ class ProductRepositoryImpl(
                                 originalPrice = 12.00,
                                 currentPrice = 12.00,
                                 stock = 25,
-                                adminId = mockAdminId
+                                adminId = mockAdminId,
+                                imageUrl = "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=500&auto=format&fit=crop"
                             ),
                             Product(
                                 id = "prod-8",
@@ -98,7 +105,8 @@ class ProductRepositoryImpl(
                                 originalPrice = 7.50,
                                 currentPrice = 5.99,
                                 stock = 15,
-                                adminId = mockAdminId
+                                adminId = mockAdminId,
+                                imageUrl = "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500&auto=format&fit=crop"
                             )
                         )
                     )

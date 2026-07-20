@@ -14,7 +14,7 @@ import com.danp.shop_app.data.model.User
 
 @Database(
     entities = [User::class, Product::class, Offer::class, Order::class, OrderItem::class],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
