@@ -100,10 +100,20 @@ class OrderViewModel(
 
         _uiState.update { it.copy(isPlacingOrder = true, errorMessage = null) }
 
+        val orderItems = items.map { cartItem ->
+            com.danp.shop_app.data.model.OrderItem(
+                orderId = "",
+                productId = cartItem.product.id,
+                quantity = cartItem.quantity,
+                priceAtPurchase = cartItem.product.currentPrice
+            )
+        }
+
         viewModelScope.launch {
             val result = orderRepository.placeOrder(
                 clientId = currentUser.id,
-                cartItems = items,
+                items = orderItems,
+                totalAmount = totalAmount.value,
                 shippingAddress = address,
                 phone = phone,
                 paymentMethod = method

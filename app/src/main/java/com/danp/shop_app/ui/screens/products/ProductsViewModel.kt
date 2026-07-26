@@ -25,7 +25,11 @@ class ProductsViewModel(
     @OptIn(ExperimentalCoroutinesApi::class)
     val productsList: StateFlow<List<Product>> = _searchQuery
         .flatMapLatest { query ->
-            productRepository.searchProducts(query)
+            if (query.isBlank()) {
+                productRepository.getProducts()
+            } else {
+                productRepository.searchProducts(query)
+            }
         }
         .stateIn(
             scope = viewModelScope,

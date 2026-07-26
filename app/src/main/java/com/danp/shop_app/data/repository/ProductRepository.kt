@@ -125,6 +125,7 @@ class ProductRepositoryImpl(
                 if (response.isSuccessful && response.body() != null) {
                     val apiProducts = response.body()!!
                     if (apiProducts.isNotEmpty()) {
+                        productDao.clearAllProducts()
                         productDao.insertProducts(apiProducts)
                     }
                 }

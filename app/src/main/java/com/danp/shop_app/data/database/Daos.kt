@@ -44,12 +44,18 @@ interface ProductDao {
 
     @Query("UPDATE products SET stock = stock - :quantity WHERE id = :productId")
     suspend fun reduceStock(productId: String, quantity: Int)
+
+    @Query("DELETE FROM products")
+    suspend fun clearAllProducts()
 }
 
 @Dao
 interface OrderDao {
     @Query("SELECT * FROM orders ORDER BY createdAt DESC")
     fun getOrders(): Flow<List<Order>>
+
+    @Query("SELECT * FROM orders WHERE clientId = :clientId ORDER BY createdAt DESC")
+    fun getOrdersForClient(clientId: String): Flow<List<Order>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrder(order: Order)

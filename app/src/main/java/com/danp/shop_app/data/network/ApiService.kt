@@ -2,34 +2,34 @@ package com.danp.shop_app.data.network
 
 import com.danp.shop_app.data.model.Order
 import com.danp.shop_app.data.model.Product
-import com.danp.shop_app.data.model.User
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
-import retrofit2.http.Query
 
 interface ApiService {
-    @POST("users/login")
+    
+    @POST("api/auth/login")
     suspend fun login(
         @Body request: LoginRequest
-    ): Response<User>
+    ): Response<LoginResponse>
 
-    @POST("users/register")
+    @POST("api/auth/register")
     suspend fun register(
         @Body request: RegisterRequest
-    ): Response<User>
+    ): Response<RegisterResponse>
 
-    @GET("products")
+    @GET("api/users/profile")
+    suspend fun getUserProfile(): Response<NetworkUser>
+
+    @GET("api/products")
     suspend fun getProducts(): Response<List<Product>>
 
-    @POST("orders")
+    @POST("api/orders")
     suspend fun placeOrder(
         @Body request: OrderRequest
     ): Response<Order>
 
-    @GET("orders")
-    suspend fun getOrders(
-        @Query("clientId") clientId: String
-    ): Response<List<Order>>
+    @GET("api/orders")
+    suspend fun getOrders(): Response<List<Order>>
 }

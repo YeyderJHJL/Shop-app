@@ -7,11 +7,9 @@ import com.danp.shop_app.data.repository.OrderRepository
 import com.danp.shop_app.data.repository.ProductRepository
 import com.danp.shop_app.data.repository.UserRepository
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class OrderItemDetail(
@@ -29,37 +27,49 @@ data class MyOrdersUiState(
 class MyOrdersViewModel(
     private val userRepository: UserRepository,
     private val orderRepository: OrderRepository,
-    private val productRepository: ProductRepository // Add productRepository to resolve names
+    private val productRepository: ProductRepository
 ) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(MyOrdersUiState(isLoading = true))
+    val uiState: StateFlow<MyOrdersUiState> = _uiState.asStateFlow()
 
     private val _orderDetails = MutableStateFlow<Map<String, List<OrderItemDetail>>>(emptyMap())
 
-    val uiState: StateFlow<MyOrdersUiState> = combine(
-        orderRepository.orders,
-        userRepository.currentUserState,
-        _orderDetails
-    ) { orders, currentUser, details ->
-        if (currentUser == null) {
-            MyOrdersUiState()
-        } else {
-            val clientOrders = orders.filter { it.clientId == currentUser.id }
-            MyOrdersUiState(
-                ordersList = clientOrders,
-                isLoading = false,
-                orderDetails = details
-            )
+    init {
+        // Collect current user and sync user orders reactively
+        viewModelScope.launch {
+            userRepository.currentUserState.collect { currentUser ->
+                if (currentUser == null) {
+                    _uiState.update { MyOrdersUiState() }
+                } else {
+                    orderRepository.getOrdersForClient(currentUser.id).collect { orders ->
+                        _uiState.update { currentState ->
+                            currentState.copy(
+                                ordersList = orders,
+                                isLoading = false,
+                                orderDetails = _orderDetails.value
+                            )
+                        }
+                    }
+                }
+            }
         }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = MyOrdersUiState(isLoading = true)
-    )
+
+        // Collect order details map changes
+        viewModelScope.launch {
+            _orderDetails.collect { details ->
+                _uiState.update { currentState ->
+                    currentState.copy(orderDetails = details)
+                }
+            }
+        }
+    }
 
     fun loadOrderItems(orderId: String) {
         if (_orderDetails.value.containsKey(orderId)) return // Already loaded
         
         viewModelScope.launch {
-            val items = orderRepository.getOrderItems(orderId)
+            val items = orderRepository.getOrderItemsForOrder(orderId)
             
             // Map items to details resolving product names
             val itemDetails = items.map { item ->
