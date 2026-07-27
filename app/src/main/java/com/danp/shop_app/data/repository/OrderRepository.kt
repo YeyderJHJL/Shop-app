@@ -1,5 +1,7 @@
 package com.danp.shop_app.data.repository
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import com.danp.shop_app.data.database.OrderDao
 import com.danp.shop_app.data.database.ProductDao
 import com.danp.shop_app.data.model.Order
@@ -33,6 +35,7 @@ class OrderRepositoryImpl(
         return orderDao.getOrdersForClient(clientId)
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
     override suspend fun placeOrder(
         clientId: String,
         items: List<OrderItem>,

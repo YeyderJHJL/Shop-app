@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 data class ProductDetailUiState(
     val product: Product? = null,
     val quantity: Int = 1,
+    val quantityInCart: Int = 0,
     val isLoading: Boolean = true,
     val error: String? = null,
     val isAddedToCartSuccessfully: Boolean = false
@@ -36,6 +37,29 @@ class ProductDetailViewModel(
                     isLoading = false,
                     quantity = if (product.stock > 0) 1 else 0
                 )
+                
+                // Observe cart items reactively to adjust quantityInCart and selection limits
+                viewModelScope.launch {
+                    cartRepository.cartItems.collect { cartItems ->
+                        val cartItem = cartItems.find { it.product.id == productId }
+                        val inCart = cartItem?.quantity ?: 0
+                        val availableStock = product.stock - inCart
+                        
+                        val currentSelection = _uiState.value.quantity
+                        val adjustedSelection = if (currentSelection > availableStock) {
+                            availableStock.coerceAtLeast(0)
+                        } else if (currentSelection <= 0 && availableStock > 0) {
+                            1
+                        } else {
+                            currentSelection
+                        }
+                        
+                        _uiState.value = _uiState.value.copy(
+                            quantityInCart = inCart,
+                            quantity = adjustedSelection
+                        )
+                    }
+                }
             } else {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
@@ -48,7 +72,9 @@ class ProductDetailViewModel(
     fun increaseQuantity() {
         val currentProduct = _uiState.value.product ?: return
         val currentQuantity = _uiState.value.quantity
-        if (currentQuantity < currentProduct.stock) {
+        val inCart = _uiState.value.quantityInCart
+        val availableStock = currentProduct.stock - inCart
+        if (currentQuantity < availableStock) {
             _uiState.value = _uiState.value.copy(quantity = currentQuantity + 1)
         }
     }
@@ -63,9 +89,14 @@ class ProductDetailViewModel(
     fun addToCart() {
         val currentProduct = _uiState.value.product ?: return
         val qty = _uiState.value.quantity
-        if (qty > 0 && qty <= currentProduct.stock) {
+        val inCart = _uiState.value.quantityInCart
+        val availableStock = currentProduct.stock - inCart
+        if (qty > 0 && qty <= availableStock) {
             cartRepository.addProduct(currentProduct, qty)
-            _uiState.value = _uiState.value.copy(isAddedToCartSuccessfully = true)
+            _uiState.value = _uiState.value.copy(
+                isAddedToCartSuccessfully = true,
+                quantity = if (availableStock - qty > 0) 1 else 0
+            )
         }
     }
 

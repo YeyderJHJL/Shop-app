@@ -102,11 +102,12 @@ fun ProductsScreen(
                 contentPadding = PaddingValues(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                items(products, key = { it.id }) { product ->
+                items(products, key = { it.product.id }) { uiModel ->
                     ProductItemCard(
-                        product = product,
-                        onAddToCart = { viewModel.addProductToCart(product) },
-                        onProductClick = { onProductClick(product.id) }
+                        product = uiModel.product,
+                        quantityInCart = uiModel.quantityInCart,
+                        onAddToCart = { viewModel.addProductToCart(uiModel.product) },
+                        onProductClick = { onProductClick(uiModel.product.id) }
                     )
                 }
             }
@@ -117,11 +118,13 @@ fun ProductsScreen(
 @Composable
 fun ProductItemCard(
     product: Product,
+    quantityInCart: Int,
     onAddToCart: () -> Unit,
     onProductClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isOnOffer = product.currentPrice < product.originalPrice
+    val dynamicStock = (product.stock - quantityInCart).coerceAtLeast(0)
 
     Card(
         modifier = modifier
@@ -250,15 +253,15 @@ fun ProductItemCard(
                     // Add to Cart / Stock Info
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
-                            text = "Stock: ${product.stock}",
+                            text = "Stock: $dynamicStock",
                             fontSize = 11.sp,
-                            color = if (product.stock > 5) Color.LightGray.copy(alpha = 0.6f) else Color(0xFFCF6679),
+                            color = if (dynamicStock > 5) Color.LightGray.copy(alpha = 0.6f) else Color(0xFFCF6679),
                             modifier = Modifier.padding(bottom = 4.dp)
                         )
 
                         Button(
                             onClick = onAddToCart,
-                            enabled = product.stock > 0,
+                            enabled = dynamicStock > 0,
                             shape = RoundedCornerShape(8.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFFFFC107),
@@ -277,7 +280,7 @@ fun ProductItemCard(
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = "Agregar",
+                                    text = if (quantityInCart > 0) "Agregar ($quantityInCart)" else "Agregar",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 )

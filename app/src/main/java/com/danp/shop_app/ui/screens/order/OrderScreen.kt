@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -64,10 +65,11 @@ fun OrderScreen(
     val total by viewModel.totalAmount.collectAsState()
     val scrollState = rememberScrollState()
 
+    // Renamed display options for payment methods
     val paymentMethods = listOf(
         "Tarjeta de Crédito",
-        "Efectivo al recibir",
-        "Transferencia"
+        "Pago contra entrega",
+        "Pago Efectivo"
     )
 
     Scaffold(
@@ -137,7 +139,7 @@ fun OrderScreen(
                     isError = uiState.phoneError != null,
                     supportingText = uiState.phoneError?.let { { Text(it) } },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = Color.White,
                         unfocusedTextColor = Color.White.copy(alpha = 0.8f),
@@ -161,12 +163,39 @@ fun OrderScreen(
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     paymentMethods.forEach { method ->
-                        val isSelected = uiState.paymentMethod == method
-                        PaymentMethodCard(
-                            methodName = method,
-                            isSelected = isSelected,
-                            onClick = { viewModel.onPaymentMethodChange(method) }
-                        )
+                        // Match display name to internal DB value
+                        val isSelected = when (uiState.paymentMethod) {
+                            "Efectivo al recibir" -> method == "Pago contra entrega"
+                            "Transferencia" -> method == "Pago Efectivo"
+                            else -> method == "Tarjeta de Crédito"
+                        }
+                        
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            PaymentMethodCard(
+                                methodName = method,
+                                isSelected = isSelected,
+                                onClick = {
+                                    val internalMethod = when (method) {
+                                        "Pago contra entrega" -> "Efectivo al recibir"
+                                        "Pago Efectivo" -> "Transferencia"
+                                        else -> "Tarjeta de Crédito"
+                                    }
+                                    viewModel.onPaymentMethodChange(internalMethod)
+                                }
+                            )
+
+                            // Show nested payment details form or code
+                            if (isSelected) {
+                                when (method) {
+                                    "Tarjeta de Crédito" -> {
+                                        CreditCardForm(uiState = uiState, viewModel = viewModel)
+                                    }
+                                    "Pago Efectivo" -> {
+                                        PagoEfectivoDetails(code = uiState.pagoEfectivoCode)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -309,6 +338,180 @@ fun PaymentMethodCard(
                     modifier = Modifier.size(20.dp)
                 )
             }
+        }
+    }
+}
+
+@Composable
+fun CreditCardForm(
+    uiState: OrderUiState,
+    viewModel: OrderViewModel,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF252538).copy(alpha = 0.5f)),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, Color.Gray.copy(alpha = 0.2f)),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = "Datos de Tarjeta",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFFFFC107)
+            )
+
+            OutlinedTextField(
+                value = uiState.cardNumber,
+                onValueChange = { viewModel.onCardNumberChange(it) },
+                label = { Text("Número de Tarjeta (16 dígitos)") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White.copy(alpha = 0.8f),
+                    focusedLabelColor = Color(0xFFFFC107),
+                    unfocusedLabelColor = Color.LightGray,
+                    focusedBorderColor = Color(0xFFFFC107),
+                    unfocusedBorderColor = Color.Gray.copy(alpha = 0.5f)
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedTextField(
+                    value = uiState.cardExpiration,
+                    onValueChange = { viewModel.onCardExpirationChange(it) },
+                    label = { Text("Expiración (MM/YY)") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White.copy(alpha = 0.8f),
+                        focusedLabelColor = Color(0xFFFFC107),
+                        unfocusedLabelColor = Color.LightGray,
+                        focusedBorderColor = Color(0xFFFFC107),
+                        unfocusedBorderColor = Color.Gray.copy(alpha = 0.5f)
+                    ),
+                    modifier = Modifier.weight(1f)
+                )
+
+                OutlinedTextField(
+                    value = uiState.cardCvv,
+                    onValueChange = { viewModel.onCardCvvChange(it) },
+                    label = { Text("CVV") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White.copy(alpha = 0.8f),
+                        focusedLabelColor = Color(0xFFFFC107),
+                        unfocusedLabelColor = Color.LightGray,
+                        focusedBorderColor = Color(0xFFFFC107),
+                        unfocusedBorderColor = Color.Gray.copy(alpha = 0.5f)
+                    ),
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            OutlinedTextField(
+                value = uiState.cardName,
+                onValueChange = { viewModel.onCardNameChange(it) },
+                label = { Text("Nombre del Titular") },
+                singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White.copy(alpha = 0.8f),
+                    focusedLabelColor = Color(0xFFFFC107),
+                    unfocusedLabelColor = Color.LightGray,
+                    focusedBorderColor = Color(0xFFFFC107),
+                    unfocusedBorderColor = Color.Gray.copy(alpha = 0.5f)
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            uiState.cardError?.let { error ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = "Error",
+                        tint = Color(0xFFCF6679),
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = error,
+                        color = Color(0xFFCF6679),
+                        fontSize = 12.sp
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun PagoEfectivoDetails(
+    code: String,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF252538).copy(alpha = 0.5f)),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, Color.Gray.copy(alpha = 0.2f)),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "PagoEfectivo Generado",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFFFFC107)
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color(0xFF1E1E2F), RoundedCornerShape(8.dp))
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Código CIP: ",
+                    color = Color.LightGray,
+                    fontSize = 14.sp
+                )
+                Text(
+                    text = code,
+                    color = Color(0xFFFFC107),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Text(
+                text = "Por favor, ingrese este código en los servicios de Pago Efectivo de su billetera digital (Yape, Plin, etc.) o banca móvil para completar su pedido.",
+                color = Color.LightGray.copy(alpha = 0.8f),
+                fontSize = 12.sp,
+                lineHeight = 16.sp
+            )
         }
     }
 }

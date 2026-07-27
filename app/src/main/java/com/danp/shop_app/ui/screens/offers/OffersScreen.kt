@@ -50,7 +50,7 @@ fun OffersScreen(
     
     // Filter offers (where current price is less than original price)
     val offersList = remember(products) {
-        products.filter { it.currentPrice < it.originalPrice }
+        products.filter { it.product.currentPrice < it.product.originalPrice }
     }
 
     val bannerGradient = Brush.horizontalGradient(
@@ -130,11 +130,12 @@ fun OffersScreen(
                 contentPadding = PaddingValues(bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                items(offersList, key = { it.id }) { offerProduct ->
+                items(offersList, key = { it.product.id }) { uiModel ->
                     ProductItemCard(
-                        product = offerProduct,
-                        onAddToCart = { viewModel.addProductToCart(offerProduct) },
-                        onProductClick = { onProductClick(offerProduct.id) }
+                        product = uiModel.product,
+                        quantityInCart = uiModel.quantityInCart,
+                        onAddToCart = { viewModel.addProductToCart(uiModel.product) },
+                        onProductClick = { onProductClick(uiModel.product.id) }
                     )
                 }
             }

@@ -209,16 +209,17 @@ fun ProductDetailScreen(
                             
                             Spacer(modifier = Modifier.width(8.dp))
 
-                            val isLowStock = product.stock in 1..5
+                            val dynamicStock = (product.stock - uiState.quantityInCart - uiState.quantity).coerceAtLeast(0)
+                            val isLowStock = dynamicStock in 1..5
                             val stockColor = when {
-                                product.stock == 0 -> Color(0xFFCF6679)
+                                dynamicStock == 0 -> Color(0xFFCF6679)
                                 isLowStock -> Color(0xFFFF8F00)
                                 else -> Color(0xFF81C784)
                             }
                             val stockText = when {
-                                product.stock == 0 -> "Agotado"
-                                isLowStock -> "Poco stock: ${product.stock} ud"
-                                else -> "En Stock: ${product.stock} ud"
+                                dynamicStock == 0 -> "Agotado"
+                                isLowStock -> "Poco stock: $dynamicStock ud"
+                                else -> "Disponible: $dynamicStock ud"
                             }
 
                             Box(
@@ -336,7 +337,8 @@ fun ProductDetailScreen(
 
                         Spacer(modifier = Modifier.height(24.dp))
 
-                        if (product.stock > 0) {
+                         val availableStock = product.stock - uiState.quantityInCart
+                         if (availableStock > 0) {
                             // Quantity Picker
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -379,7 +381,7 @@ fun ProductDetailScreen(
 
                                         IconButton(
                                             onClick = { viewModel.increaseQuantity() },
-                                            enabled = uiState.quantity < product.stock,
+                                            enabled = uiState.quantity < availableStock,
                                             colors = IconButtonDefaults.iconButtonColors(
                                                 contentColor = Color.White,
                                                 disabledContentColor = Color.Gray
